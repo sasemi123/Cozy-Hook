@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-/// <summary>ทางไปฉากอื่น (เช่น ป้าย "ไปหมู่บ้าน") กด E แล้วโหลดฉากปลายทาง และไปโผล่ที่ SpawnPoint ที่กำหนด</summary>
+/// ทางไปฉากอื่น (เช่น ป้าย "ไปหมู่บ้าน") กด E แล้วโหลดฉากปลายทาง และไปโผล่ที่ SpawnPoint ที่กำหนด
 public class SceneTravelPoint : Interactable
 {
     [Tooltip("ชื่อฉากปลายทาง (ต้องอยู่ใน Build Settings)")]

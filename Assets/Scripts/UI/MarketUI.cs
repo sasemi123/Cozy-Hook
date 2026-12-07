@@ -2,11 +2,10 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>
 /// หน้าต่างตลาดปลา (สไตล์กรอบไม้ + กระดาษเก่า):
 /// - ซ้าย: ขายปลาในกระเป๋า เป็นการ์ดเลื่อนดูได้ (ราคาเป็น ??? ถ้าวันนี้ยังไม่ได้อ่านป้ายประกาศ)
 /// - ขวา: ปลาที่ตลาดวางขายวันนี้ ซื้อได้ด้วยเหรียญ (เอาไปเก็งราคาขายวันอื่นได้)
-/// </summary>
+
 public class MarketUI : GameWindow
 {
     public static MarketUI Instance { get; private set; }

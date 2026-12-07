@@ -8,12 +8,11 @@ using UnityEngine.UI;
 using UnityEditor;
 #endif
 
-/// <summary>
 /// หน้า Title ของเกม: สร้างตัวเองอัตโนมัติตอนเริ่มเกม (ครั้งแรกของการเปิดเกม) ซ้อนทับฉากแรก
 /// ไม่ต้องแก้ไขฉาก — ฉากหลังคือฉากจริงพร้อมกล้องหมุนช้าๆ แบบภาพยนตร์
 /// เมนู: เริ่มเกม (เซฟใหม่) / เล่นต่อ / ตั้งค่า (เสียง, เต็มจอ) / ออกจากเกม
 /// คีย์บอร์ด: W/S หรือ ลูกศร เลือก, Enter/Space ยืนยัน, Esc ย้อนกลับ
-/// </summary>
+
 public class TitleScreen : MonoBehaviour
 {
     public const string SkipTitlePref = "CozyHook.SkipTitleInEditor";
@@ -88,6 +87,7 @@ public class TitleScreen : MonoBehaviour
         ApplySavedSettings();
         if (shownThisSession) return;
         shownThisSession = true;
+        if (PerformanceSettings.IsBenchmark) return;
 #if UNITY_EDITOR
         if (EditorPrefs.GetBool(SkipTitlePref, false)) return;
 #endif
@@ -95,7 +95,7 @@ public class TitleScreen : MonoBehaviour
         new GameObject("Title Screen").AddComponent<TitleScreen>();
     }
 
-    /// <summary>กลับมาหน้า Title ระหว่างเล่น (จากเมนูหยุดเกม)</summary>
+    /// กลับมาหน้า Title ระหว่างเล่น (จากเมนูหยุดเกม)
     public static void Show()
     {
         if (IsShowing || FindAnyObjectByType<TitleScreen>() != null) return;
@@ -181,10 +181,9 @@ public class TitleScreen : MonoBehaviour
 
     // ------------------------------------------------------------------ Camera
 
-    /// <summary>
     /// จุดที่กล้องหมุนรอบ: ถ้าฉากมีผิวน้ำ (Tag Water) จะหมุนรอบทะเลสาบโดยมองผ่านตัวละคร
     /// ถ้าไม่มีน้ำ (เช่นหมู่บ้าน) จะหมุนรอบตัวละคร
-    /// </summary>
+
     private void SetupCameraShot()
     {
         shotFocus = player != null ? player.position + Vector3.up * 0.9f : Vector3.zero;
@@ -719,7 +718,7 @@ public class TitleScreen : MonoBehaviour
 
     // ------------------------------------------------------------------ Helpers
 
-    /// <summary>เรียก callback ตอนเมาส์ชี้</summary>
+    /// เรียก callback ตอนเมาส์ชี้
     private class PointerHover : MonoBehaviour, IPointerEnterHandler
     {
         public System.Action onEnter;
@@ -727,7 +726,7 @@ public class TitleScreen : MonoBehaviour
     }
 }
 
-/// <summary>ไล่สีแนวตั้งให้ข้อความ/รูป (บนสุด → ล่างสุด)</summary>
+/// ไล่สีแนวตั้งให้ข้อความ/รูป (บนสุด → ล่างสุด)
 public class UIGradient : BaseMeshEffect
 {
     public Color top = Color.white;

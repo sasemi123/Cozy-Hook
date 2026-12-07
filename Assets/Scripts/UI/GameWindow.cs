@@ -2,10 +2,9 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-/// <summary>
 /// ฐานของหน้าต่าง UI ที่เปิดจากการโต้ตอบ (ป้ายประกาศ, ตลาด):
 /// เปิดได้ทีละหน้าต่าง, บล็อกการเหวี่ยงเบ็ด/หมุนกล้อง, ปิดด้วย Esc / E / ปุ่ม ✕
-/// </summary>
+
 public abstract class GameWindow : MonoBehaviour
 {
     private static GameWindow openWindow;
@@ -65,14 +64,14 @@ public abstract class GameWindow : MonoBehaviour
         }
     }
 
-    /// <summary>ให้วาด UI ใหม่ในเฟรมถัดไป (ใช้หลังเรนเดอร์ไอคอนปลา)</summary>
+    /// ให้วาด UI ใหม่ในเฟรมถัดไป (ใช้หลังเรนเดอร์ไอคอนปลา)
     protected void RefreshNextFrame() => refreshNextFrame = true;
 
     protected abstract void BuildUI();
     protected virtual void OnOpened() { }
     protected virtual void Refresh() { }
 
-    /// <summary>สร้างฉากหลังมืด + กรอบหน้าต่าง + หัวเรื่อง + ปุ่มปิด คืนค่าพื้นที่ด้านใน</summary>
+    /// สร้างฉากหลังมืด + กรอบหน้าต่าง + หัวเรื่อง + ปุ่มปิด คืนค่าพื้นที่ด้านใน
     protected RectTransform CreateFrame(string name, string title, Vector2 size, int sortingOrder, Color frameColor, Color innerColor, Color titleColor)
     {
         Canvas canvas = UIFactory.CreateCanvas(transform, name + " Canvas", sortingOrder);

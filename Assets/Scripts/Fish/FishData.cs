@@ -9,7 +9,7 @@ public enum FishRarity
     Legendary
 }
 
-/// <summary>ข้อมูลปลาแต่ละชนิด สร้างได้จากเมนู Assets > Create > Cozy Hook > Fish Data</summary>
+/// ข้อมูลปลาแต่ละชนิด สร้างได้จากเมนู Assets > Create > Cozy Hook > Fish Data
 [CreateAssetMenu(menuName = "Cozy Hook/Fish Data", fileName = "NewFish")]
 public class FishData : ScriptableObject
 {
@@ -25,7 +25,7 @@ public class FishData : ScriptableObject
     [Tooltip("ราคาพื้นฐานต่อกิโลกรัม (เหรียญ) 0 = ใช้ค่าเริ่มต้นตามความหายาก")]
     [SerializeField, Min(0f)] private float pricePerKg;
 
-    /// <summary>รหัสปลา (ชื่อไฟล์ asset) ใช้บันทึกเกมและคำนวณราคา</summary>
+    /// รหัสปลา (ชื่อไฟล์ asset) ใช้บันทึกเกมและคำนวณราคา
     public string Id => name;
     public float PricePerKg => pricePerKg > 0f ? pricePerKg : DefaultPricePerKg(rarity);
 
@@ -39,7 +39,7 @@ public class FishData : ScriptableObject
         _ => 10f
     };
 
-    /// <summary>น้ำหนักที่ตำแหน่ง t (0-1) ใช้สุ่มแบบกำหนด seed</summary>
+    /// น้ำหนักที่ตำแหน่ง t (0-1) ใช้สุ่มแบบกำหนด seed
     public float WeightAt(float t) => Mathf.Round(Mathf.Lerp(minWeight, maxWeight, Mathf.Pow(Mathf.Clamp01(t), 1.8f)) * 100f) / 100f;
 
     public string FishName => fishName;
@@ -49,7 +49,7 @@ public class FishData : ScriptableObject
     public float MaxWeight => maxWeight;
     public GameObject Model => model;
 
-    /// <summary>สุ่มน้ำหนัก ตัวเล็กเจอบ่อยกว่าตัวใหญ่</summary>
+    /// สุ่มน้ำหนัก ตัวเล็กเจอบ่อยกว่าตัวใหญ่
     public float RollWeight() => WeightAt(Random.value);
 
     private void OnValidate()
@@ -58,7 +58,7 @@ public class FishData : ScriptableObject
     }
 
 #if UNITY_EDITOR
-    /// <summary>ใช้โดยตัวสร้างข้อมูลปลาใน Editor</summary>
+    /// ใช้โดยตัวสร้างข้อมูลปลาใน Editor
     public void EditorSetup(string name, string desc, FishRarity r, float min, float max, GameObject mdl)
     {
         fishName = name;
@@ -74,7 +74,7 @@ public class FishData : ScriptableObject
 #endif
 }
 
-/// <summary>ชื่อภาษาไทย สี และดาวของแต่ละระดับความหายาก</summary>
+/// ชื่อภาษาไทย สี และดาวของแต่ละระดับความหายาก
 public static class FishRarityInfo
 {
     public static string DisplayName(FishRarity rarity) => rarity switch

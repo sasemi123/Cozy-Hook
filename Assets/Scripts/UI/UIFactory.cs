@@ -4,19 +4,27 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
-/// <summary>ตัวช่วยสร้าง uGUI ด้วยโค้ด (ฟอนต์ไทย แผง ข้อความ ปุ่ม) ใช้ร่วมกันใน UI ของเกม</summary>
+/// ตัวช่วยสร้าง uGUI ด้วยโค้ด (ฟอนต์ไทย แผง ข้อความ ปุ่ม) ใช้ร่วมกันใน UI ของเกม
 public static class UIFactory
 {
     private static Font font;
 
-    /// <summary>ฟอนต์จากระบบที่รองรับภาษาไทย</summary>
+    /// ฟอนต์หลักของเกม: Mali (Resources/Fonts) ตัวหนาใช้ Mali-Bold ตระกูลเดียวกันอัตโนมัติ
+    /// ถ้าหาไฟล์ไม่เจอจะใช้ฟอนต์ไทยจากระบบแทน
     public static Font Font
     {
         get
         {
+            if (font == null) font = Resources.Load<Font>("Fonts/Mali-Regular");
             if (font == null) font = Font.CreateDynamicFontFromOSFont(new[] { "Leelawadee UI", "Tahoma", "Arial" }, 32);
             return font;
         }
+    }
+
+    /// ให้ข้อความภาษาไทยวางสระ/วรรณยุกต์ถูกตำแหน่ง (ดู ThaiTextShaper)
+    public static void ThaiShape(Text text)
+    {
+        if (text != null && text.GetComponent<ThaiTextShaper>() == null) text.gameObject.AddComponent<ThaiTextShaper>();
     }
 
     public static readonly Color PanelColor = new Color(0.07f, 0.1f, 0.1f, 0.94f);
@@ -38,7 +46,7 @@ public static class UIFactory
         return canvas;
     }
 
-    /// <summary>สร้าง EventSystem (Input System) ถ้ายังไม่มี เพื่อให้กดปุ่มได้</summary>
+    /// สร้าง EventSystem (Input System) ถ้ายังไม่มี เพื่อให้กดปุ่มได้
     public static void EnsureEventSystem()
     {
         if (Object.FindAnyObjectByType<EventSystem>() != null) return;
@@ -46,7 +54,7 @@ public static class UIFactory
         Object.DontDestroyOnLoad(go);
     }
 
-    /// <summary>RectTransform ยึดกลางแม่ ตำแหน่ง/ขนาดเป็นพิกเซล (อ้างอิง 1920x1080)</summary>
+    /// RectTransform ยึดกลางแม่ ตำแหน่ง/ขนาดเป็นพิกเซล (อ้างอิง 1920x1080)
     public static RectTransform Rect(string name, Transform parent, Vector2 size, Vector2 position)
     {
         var go = new GameObject(name, typeof(RectTransform));
@@ -58,7 +66,7 @@ public static class UIFactory
         return rect;
     }
 
-    /// <summary>ให้ rect ขยายเต็มแม่ เว้นขอบ inset</summary>
+    /// ให้ rect ขยายเต็มแม่ เว้นขอบ inset
     public static RectTransform Stretch(RectTransform rect, float inset = 0f)
     {
         rect.anchorMin = Vector2.zero;
@@ -79,6 +87,7 @@ public static class UIFactory
     {
         var label = Rect(name, parent, boxSize, position).gameObject.AddComponent<Text>();
         label.font = Font;
+        ThaiShape(label);
         label.text = text;
         label.fontSize = size;
         label.fontStyle = style;

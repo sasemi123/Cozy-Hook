@@ -1,11 +1,9 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-/// <summary>
 /// กดเลข 1 เพื่อเก็บคันเบ็ดไว้ที่หลังตัวผู้เล่น กดอีกครั้งเพื่อหยิบกลับมาถือ
 /// ระหว่างเก็บคันเบ็ดจะเหวี่ยงเบ็ดไม่ได้ และทุ่นที่ยังอยู่ในน้ำจะถูกเก็บทันที
 /// วางสคริปต์นี้บนตัวผู้เล่น
-/// </summary>
 public class RodHolster : MonoBehaviour
 {
     [SerializeField] private Transform rod;
@@ -13,28 +11,20 @@ public class RodHolster : MonoBehaviour
     [SerializeField] private Transform handSocket;
     [Tooltip("จุดที่หลังสำหรับเก็บคันเบ็ด")]
     [SerializeField] private Transform backSocket;
-    [SerializeField] private FishermanAnimator fishermanAnimator;
     [SerializeField] private bool startStowed;
 
     private FishingRodCaster caster;
-    private RodCastAnimator castAnimator;
+    private PlayerAnimation playerAnimation;
 
     public bool IsStowed { get; private set; }
 
     private void Awake()
     {
-        if (fishermanAnimator == null) fishermanAnimator = GetComponent<FishermanAnimator>();
-        if (rod != null)
-        {
-            caster = rod.GetComponent<FishingRodCaster>();
-            castAnimator = rod.GetComponent<RodCastAnimator>();
-        }
+        playerAnimation = GetComponent<PlayerAnimation>();
+        if (rod != null) caster = rod.GetComponent<FishingRodCaster>();
     }
 
-    private void Start()
-    {
-        SetStowed(startStowed);
-    }
+    private void Start() => SetStowed(startStowed);
 
     private void Update()
     {
@@ -47,19 +37,20 @@ public class RodHolster : MonoBehaviour
     {
         if (rod == null || handSocket == null || backSocket == null) return;
         IsStowed = stowed;
-
-        // ปิดสคริปต์เหวี่ยงเบ็ด (OnDisable จะเก็บทุ่นทันที) และหยุดแอนิเมชันง้างคัน
-        if (caster != null) caster.enabled = !stowed;
-        if (castAnimator != null)
-        {
-            castAnimator.enabled = !stowed;
-            if (stowed && castAnimator.RodPivot != null) castAnimator.RodPivot.localRotation = Quaternion.identity;
-        }
+        if (caster != null) caster.enabled = !stowed;   // OnDisable จะเก็บทุ่นทันที
 
         rod.SetParent(stowed ? backSocket : handSocket, false);
         rod.localPosition = Vector3.zero;
         rod.localRotation = Quaternion.identity;
-
-        if (fishermanAnimator != null) fishermanAnimator.SetHoldingRod(!stowed);
+        if (playerAnimation != null) playerAnimation.SetHoldingRod(!stowed);
     }
+
+#if UNITY_EDITOR
+    public void EditorSetup(Transform rodRoot, Transform hand, Transform back)
+    {
+        rod = rodRoot;
+        handSocket = hand;
+        backSocket = back;
+    }
+#endif
 }

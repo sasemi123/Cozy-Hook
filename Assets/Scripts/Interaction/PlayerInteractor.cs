@@ -1,10 +1,10 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-/// <summary>หา Interactable ที่ใกล้ที่สุดในระยะ แล้วกด E เพื่อโต้ตอบ วางไว้บนตัวผู้เล่น</summary>
+/// หา Interactable ที่ใกล้ที่สุดในระยะ แล้วกด E เพื่อโต้ตอบ วางไว้บนตัวผู้เล่น
 public class PlayerInteractor : MonoBehaviour
 {
-    /// <summary>สิ่งที่โต้ตอบได้ตอนนี้ (null = ไม่มี) ใช้แสดงข้อความ [E] บน HUD</summary>
+    /// สิ่งที่โต้ตอบได้ตอนนี้ (null = ไม่มี) ใช้แสดงข้อความ [E] บน HUD
     public Interactable Current { get; private set; }
 
     private void Update()

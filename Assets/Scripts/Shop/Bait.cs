@@ -1,19 +1,18 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>
 /// เหยื่อตกปลาที่ซื้อจากร้านเหยื่อในหมู่บ้าน
 /// ติดตั้งไว้แล้วจะถูกใช้ไป 1 ชิ้นทุกครั้งที่ทุ่นตกน้ำ: ปลากินเร็วขึ้น และ/หรือ มีโอกาสได้ปลาหายากมากขึ้น
-/// </summary>
+
 public class Bait
 {
     public string Id;
     public string Name;
     public string Description;
     public int Price;
-    /// <summary>คูณเวลารอปลากิน (น้อย = กินเร็ว)</summary>
+    /// คูณเวลารอปลากิน (น้อย = กินเร็ว)
     public float BiteDelayMultiplier = 1f;
-    /// <summary>คูณโอกาสได้ปลาระดับหายาก (Rare ขึ้นไป)</summary>
+    /// คูณโอกาสได้ปลาระดับหายาก (Rare ขึ้นไป)
     public float RareLuck = 1f;
     public Color Color;
 
@@ -44,7 +43,7 @@ public class Bait
         return null;
     }
 
-    /// <summary>เหยื่อที่อยู่บนทุ่นที่ลอยน้ำอยู่ตอนนี้ (null = ไม่มีเหยื่อ)</summary>
+    /// เหยื่อที่อยู่บนทุ่นที่ลอยน้ำอยู่ตอนนี้ (null = ไม่มีเหยื่อ)
     public static Bait OnHook { get; set; }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]

@@ -3,18 +3,16 @@ using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 
-/// <summary>
 /// สถานะเกมที่อยู่ข้ามฉาก: เหรียญ, วันในเกม, เวลา, ปลาในกระเป๋า, การอ่านป้ายประกาศ, สินค้าที่ซื้อไปแล้ว
 /// บันทึกลงไฟล์อัตโนมัติ (Application.persistentDataPath/cozyhook_save.json)
 /// สร้างตัวเองอัตโนมัติเมื่อถูกเรียกใช้ครั้งแรกตอนเล่น
-/// </summary>
 public class GameState : MonoBehaviour
 {
     /// <summary>ความยาวหนึ่งวันในเกม (วินาทีจริง)</summary>
-    public static float DayLengthSeconds = 240f;
+    public static float DayLengthSeconds = 1200f;
     public const int StartingCoins = 50;
     private const float DayStartHour = 6f;
-    private const float DayEndHour = 22f;
+    private const float DayEndHour = 30f;   // 06:00 ของวันถัดไป (ครบ 24 ชม. มีกลางคืน)
 
     [Serializable]
     private class SavedFish
@@ -35,6 +33,8 @@ public class GameState : MonoBehaviour
         public List<SavedFish> fish = new List<SavedFish>();
         public List<BaitStack> bait = new List<BaitStack>();
         public string equippedBait = "";
+        public List<string> ownedRods = new List<string>();
+        public string equippedRod = "";
     }
 
     [Serializable]
@@ -67,20 +67,23 @@ public class GameState : MonoBehaviour
 
     public event Action CoinsChanged;
     public event Action FishChanged;
-    /// <summary>เริ่มวันใหม่ (ส่งเลขวันใหม่)</summary>
+    /// เริ่มวันใหม่ (ส่งเลขวันใหม่)
     public event Action<int> DayChanged;
 
     public int Coins => data.coins;
     public int Day => data.day;
-    /// <summary>เวลาในวัน 0 (06:00) ถึง 1 (22:00)</summary>
+    /// เวลาในวัน 0 (06:00) ถึง 1 (06:00 ของวันถัดไป)
     public float TimeOfDay01 => data.timeOfDay;
     public float Hour => Mathf.Lerp(DayStartHour, DayEndHour, data.timeOfDay);
+    /// ชั่วโมงแบบ 0-24 (ใช้กับแสงอาทิตย์)
+    public float Hour24 => Mathf.Repeat(Hour, 24f);
     public string ClockText
     {
         get
         {
             float h = Hour;
-            int hh = Mathf.FloorToInt(h);
+            int hh = Mathf.FloorToInt(h) % 24;
+            h = Mathf.Repeat(h, 24f);
             int mm = Mathf.FloorToInt((h - hh) * 60f / 10f) * 10;
             return $"{hh:00}:{mm:00}";
         }
@@ -88,12 +91,12 @@ public class GameState : MonoBehaviour
     public float SecondsUntilNextDay => (1f - data.timeOfDay) * DayLengthSeconds;
     public bool HasReadBoardToday => data.boardReadDay == data.day;
     public IReadOnlyList<CaughtFish> Fish => fish;
-    /// <summary>ฉากถัดไปจะวางผู้เล่นที่ SpawnPoint ชื่อนี้</summary>
+    /// ฉากถัดไปจะวางผู้เล่นที่ SpawnPoint ชื่อนี้
     public string PendingSpawnId { get; set; }
 
     private static string SavePath => Path.Combine(Application.persistentDataPath, "cozyhook_save.json");
 
-    /// <summary>มีไฟล์เซฟอยู่แล้วหรือไม่ (ใช้เปิด/ปิดปุ่ม "เล่นต่อ" ในหน้า Title)</summary>
+    /// มีไฟล์เซฟอยู่แล้วหรือไม่ (ใช้เปิด/ปิดปุ่ม "เล่นต่อ" ในหน้า Title)
     public static bool SaveExists => File.Exists(SavePath);
 
     private void Awake()
@@ -122,6 +125,12 @@ public class GameState : MonoBehaviour
         data.timeOfDay = 0f;
         Save();
         DayChanged?.Invoke(data.day);
+    }
+
+    /// ตั้งเวลาในเกม (ชั่วโมง 6-30) ใช้ทดสอบ
+    public void SetHour(float hour)
+    {
+        data.timeOfDay = Mathf.Clamp01(Mathf.InverseLerp(DayStartHour, DayEndHour, hour < DayStartHour ? hour + 24f : hour));
     }
 
     public void MarkBoardRead()
@@ -182,7 +191,7 @@ public class GameState : MonoBehaviour
 
     // ------------------------------------------------------------------ Bait
 
-    /// <summary>จำนวนเหยื่อ หรือเหยื่อที่ติดตั้งเปลี่ยน</summary>
+    /// จำนวนเหยื่อ หรือเหยื่อที่ติดตั้งเปลี่ยน
     public event Action BaitChanged;
 
     public int BaitCount(string id)
@@ -202,7 +211,7 @@ public class GameState : MonoBehaviour
         BaitChanged?.Invoke();
     }
 
-    /// <summary>เหยื่อที่ติดตั้งอยู่ (null = ไม่ใช้เหยื่อ หรือเหยื่อหมดแล้ว)</summary>
+    /// เหยื่อที่ติดตั้งอยู่ (null = ไม่ใช้เหยื่อ หรือเหยื่อหมดแล้ว)
     public Bait EquippedBait => BaitCount(data.equippedBait) > 0 ? Bait.Get(data.equippedBait) : null;
 
     public void EquipBait(string id)
@@ -212,7 +221,7 @@ public class GameState : MonoBehaviour
         BaitChanged?.Invoke();
     }
 
-    /// <summary>สลับไปเหยื่อชนิดถัดไปที่มีอยู่ (วนกลับมา "ไม่ใช้เหยื่อ")</summary>
+    /// สลับไปเหยื่อชนิดถัดไปที่มีอยู่ (วนกลับมา "ไม่ใช้เหยื่อ")
     public Bait CycleBait()
     {
         var options = new List<string> { "" };
@@ -224,13 +233,41 @@ public class GameState : MonoBehaviour
         return EquippedBait;
     }
 
-    /// <summary>ใช้เหยื่อที่ติดตั้งไป 1 ชิ้น (คืน null ถ้าไม่มี)</summary>
+    /// ใช้เหยื่อที่ติดตั้งไป 1 ชิ้น (คืน null ถ้าไม่มี)
     public Bait ConsumeEquippedBait()
     {
         Bait b = EquippedBait;
         if (b == null) return null;
         AddBait(b.Id, -1);
         return b;
+    }
+
+    // ------------------------------------------------------------------ Rods
+
+    /// ซื้อ/เปลี่ยนคันเบ็ด
+    public event Action RodChanged;
+
+    public bool OwnsRod(string id) => id == Rod.StarterId || data.ownedRods.Contains(id);
+
+    public Rod EquippedRod => Rod.Get(OwnsRod(data.equippedRod) ? data.equippedRod : Rod.StarterId) ?? Rod.Get(Rod.StarterId);
+
+    /// ซื้อคันเบ็ด (คันละชิ้นเดียว ซื้อซ้ำไม่ได้) ซื้อแล้วใช้ทันที
+    public bool BuyRod(Rod rod)
+    {
+        if (rod == null || OwnsRod(rod.Id) || !TrySpend(rod.Price)) return false;
+        data.ownedRods.Add(rod.Id);
+        data.equippedRod = rod.Id;
+        Save();
+        RodChanged?.Invoke();
+        return true;
+    }
+
+    public void EquipRod(string id)
+    {
+        if (!OwnsRod(id)) return;
+        data.equippedRod = id;
+        Save();
+        RodChanged?.Invoke();
     }
 
     // ------------------------------------------------------------------ Save / Load
@@ -273,7 +310,7 @@ public class GameState : MonoBehaviour
         }
     }
 
-    /// <summary>ลบเซฟแล้วเริ่มเกมใหม่ (ใช้ทดสอบ)</summary>
+    /// ลบเซฟแล้วเริ่มเกมใหม่ (ใช้ทดสอบ)
     public void ResetSave()
     {
         data = new SaveData();
@@ -282,6 +319,7 @@ public class GameState : MonoBehaviour
         CoinsChanged?.Invoke();
         FishChanged?.Invoke();
         BaitChanged?.Invoke();
+        RodChanged?.Invoke();
         DayChanged?.Invoke(data.day);
     }
 }

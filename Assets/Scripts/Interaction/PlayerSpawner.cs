@@ -1,6 +1,6 @@
 using UnityEngine;
 
-/// <summary>ตอนเริ่มฉาก ถ้ามาจากฉากอื่นจะย้ายผู้เล่นไปที่ SpawnPoint ที่ตรงกัน วางไว้บนตัวผู้เล่น</summary>
+/// ตอนเริ่มฉาก ถ้ามาจากฉากอื่นจะย้ายผู้เล่นไปที่ SpawnPoint ที่ตรงกัน วางไว้บนตัวผู้เล่น
 public class PlayerSpawner : MonoBehaviour
 {
     private void Start()

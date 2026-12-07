@@ -3,10 +3,9 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
 
-/// <summary>
 /// หน้าต่างร้านเหยื่อตกปลา (เปิดจากการคุยกับแม่ค้าเหยื่อ) สไตล์กรอบไม้ + กระดาษเก่า:
 /// ซื้อเหยื่อทีละ 1 หรือ 5 ชิ้น และเลือกเหยื่อที่จะใช้ตกปลา
-/// </summary>
+
 public class BaitShopUI : GameWindow
 {
     public static BaitShopUI Instance { get; private set; }

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-/// <summary>จุดเกิดของผู้เล่นเมื่อเดินทางมาจากฉากอื่น (ทิศที่หันคือแกน Z ของวัตถุนี้)</summary>
+/// จุดเกิดของผู้เล่นเมื่อเดินทางมาจากฉากอื่น (ทิศที่หันคือแกน Z ของวัตถุนี้)
 public class SpawnPoint : MonoBehaviour
 {
     [SerializeField] private string id = "FromLake";

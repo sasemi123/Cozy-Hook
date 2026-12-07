@@ -1,10 +1,9 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>
 /// รายชื่อปลาทุกชนิดในเกม เก็บไว้ที่ Resources/FishDatabase เพื่อโหลดตอนเล่น
 /// (ใช้สำหรับโหลดเซฟ, ป้ายประกาศราคา และสินค้าในตลาด)
-/// </summary>
+
 [CreateAssetMenu(menuName = "Cozy Hook/Fish Database", fileName = "FishDatabase")]
 public class FishDatabase : ScriptableObject
 {

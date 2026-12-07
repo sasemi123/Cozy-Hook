@@ -1,11 +1,10 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-/// <summary>
 /// คันเบ็ด 3D: กดคลิกซ้ายค้างเพื่อสะสมพลัง ปล่อยเพื่อเหวี่ยงทุ่นออกจากปลายคัน
 /// และวาดสายเบ็ดด้วย LineRenderer ระหว่างปลายคันกับทุ่น
 /// วางสคริปต์นี้บน GameObject ของคันเบ็ด
-/// </summary>
+
 [RequireComponent(typeof(LineRenderer))]
 public class FishingRodCaster : MonoBehaviour
 {
@@ -56,7 +55,7 @@ public class FishingRodCaster : MonoBehaviour
     private float currentReelSpeed;
     private FishingLineTension lineTension;
 
-    /// <summary> พลังปัจจุบัน 0-1 (เอาไปใช้กับ UI แถบพลังได้) </summary>
+    /// พลังปัจจุบัน 0-1 (เอาไปใช้กับ UI แถบพลังได้)
     public float ChargePercent => isCharging ? chargeCurve.Evaluate(Mathf.Clamp01(chargeTimer / maxChargeTime)) : 0f;
     public bool IsCharging => isCharging;
     public Rigidbody CurrentBobber => currentBobber;
@@ -65,6 +64,7 @@ public class FishingRodCaster : MonoBehaviour
     private void Awake()
     {
         line = GetComponent<LineRenderer>();
+        if (GetComponent<RodAppearance>() == null) gameObject.AddComponent<RodAppearance>();   // สีคันตามรุ่นที่ใช้
         line.useWorldSpace = true;
         line.startWidth = lineWidth;
         line.endWidth = lineWidth;
@@ -125,14 +125,15 @@ public class FishingRodCaster : MonoBehaviour
         Vector3 forward = Vector3.ProjectOnPlane(aimReference.forward, Vector3.up).normalized;
         if (forward.sqrMagnitude < 0.0001f) forward = transform.forward;
 
-        float forwardForce = Mathf.Lerp(minForwardForce, maxForwardForce, power);
-        float upwardForce = Mathf.Lerp(minUpwardForce, maxUpwardForce, power);
+        Rod rod = Rod.Current;   // คันเบ็ดที่ใช้อยู่: แรงเหวี่ยง
+        float forwardForce = Mathf.Lerp(minForwardForce, maxForwardForce, power) * (rod != null ? rod.Cast : 1f);
+        float upwardForce = Mathf.Lerp(minUpwardForce, maxUpwardForce, power) * (rod != null ? Mathf.Sqrt(rod.Cast) : 1f);
 
         Vector3 impulse = forward * forwardForce + Vector3.up * upwardForce;
         currentBobber.AddForce(impulse, ForceMode.Impulse);
     }
 
-    /// <summary>เริ่มม้วนสายดึงทุ่นกลับมาที่ปลายคัน เมื่อถึงแล้วทุ่นจะหายไป</summary>
+    /// เริ่มม้วนสายดึงทุ่นกลับมาที่ปลายคัน เมื่อถึงแล้วทุ่นจะหายไป
     public void ReelIn()
     {
         if (currentBobber == null || isReeling) return;
@@ -147,7 +148,7 @@ public class FishingRodCaster : MonoBehaviour
         currentBobber.useGravity = false;
     }
 
-    /// <summary>เก็บทุ่นทันที (ลบทุ่นและซ่อนสาย) และยกเลิกการง้าง</summary>
+    /// เก็บทุ่นทันที (ลบทุ่นและซ่อนสาย) และยกเลิกการง้าง
     public void ReelInImmediate()
     {
         isCharging = false;
