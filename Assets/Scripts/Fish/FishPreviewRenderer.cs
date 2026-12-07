@@ -2,12 +2,11 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-/// <summary>
 /// เรนเดอร์โมเดลปลาเป็นภาพสำหรับ UI:
 /// - ไอคอนนิ่ง (เก็บแคชต่อชนิดปลา) ใช้ในช่องกระเป๋า
 /// - ภาพสด (หมุนช้าๆ) ใช้ในหน้าต่างผลการจับปลา
 /// ทำงานบน "เวที" ที่อยู่ใต้ฉากไกลๆ (y = -1000) ซึ่งกล้องหลักมองไม่เห็น
-/// </summary>
+
 public class FishPreviewRenderer : MonoBehaviour
 {
     private static FishPreviewRenderer instance;
@@ -20,6 +19,8 @@ public class FishPreviewRenderer : MonoBehaviour
             return instance;
         }
     }
+
+    public static bool Exists => instance != null;
 
     private static readonly Vector3 LiveStage = new Vector3(0f, -1000f, 0f);
     private static readonly Vector3 IconStage = new Vector3(60f, -1000f, 0f);
@@ -53,7 +54,7 @@ public class FishPreviewRenderer : MonoBehaviour
         if (liveModel != null) livePivot.Rotate(0f, 35f * Time.unscaledDeltaTime, 0f, Space.World);
     }
 
-    /// <summary>เริ่มแสดงภาพสดของปลา คืนค่า RenderTexture ไว้ใส่ RawImage</summary>
+    /// เริ่มแสดงภาพสดของปลา คืนค่า RenderTexture ไว้ใส่ RawImage
     public RenderTexture StartLive(FishData data)
     {
         StopLive();
@@ -72,7 +73,7 @@ public class FishPreviewRenderer : MonoBehaviour
         if (liveCamera != null) liveCamera.enabled = false;
     }
 
-    /// <summary>สร้างไอคอนถ้ายังไม่มี คืนค่า true ถ้าเพิ่งเรนเดอร์ใหม่</summary>
+    /// สร้างไอคอนถ้ายังไม่มี คืนค่า true ถ้าเพิ่งเรนเดอร์ใหม่
     public bool EnsureIcon(FishData data)
     {
         if (data == null || (icons.TryGetValue(data, out Texture2D cached) && cached != null)) return false;
@@ -80,7 +81,7 @@ public class FishPreviewRenderer : MonoBehaviour
         return true;
     }
 
-    /// <summary>ไอคอนนิ่งของปลา (สร้างครั้งแรกแล้วเก็บแคช)</summary>
+    /// ไอคอนนิ่งของปลา (สร้างครั้งแรกแล้วเก็บแคช)
     public Texture2D GetIcon(FishData data)
     {
         if (data == null) return null;
@@ -94,24 +95,42 @@ public class FishPreviewRenderer : MonoBehaviour
         GameObject model = SpawnFitted(data, pivot);
 
         iconCamera.targetTexture = rt;
-        var request = new RenderPipeline.StandardRequest { destination = rt };
-        if (RenderPipeline.SupportsRenderRequest(iconCamera, request)) RenderPipeline.SubmitRenderRequest(iconCamera, request);
-        else iconCamera.Render();
-
-        RenderTexture previous = RenderTexture.active;
-        RenderTexture.active = rt;
         var icon = new Texture2D(width, height, TextureFormat.RGBA32, false) { name = "Icon_" + data.name };
-        icon.ReadPixels(new Rect(0, 0, width, height), 0, 0);
-        icon.Apply();
-        RenderTexture.active = previous;
+        // ภาพแรกที่เรนเดอร์บางครั้งออกมาว่าง (shader ยังโหลดไม่เสร็จ) จึงลองเรนเดอร์ซ้ำจนกว่าจะมีภาพ
+        bool hasImage = false;
+        for (int attempt = 0; attempt < 3 && !hasImage; attempt++)
+        {
+            RenderIcon(rt);
+            RenderTexture previous = RenderTexture.active;
+            RenderTexture.active = rt;
+            icon.ReadPixels(new Rect(0, 0, width, height), 0, 0);
+            icon.Apply();
+            RenderTexture.active = previous;
+            hasImage = HasVisiblePixels(icon);
+        }
 
         iconCamera.targetTexture = null;
         RenderTexture.ReleaseTemporary(rt);
         if (model != null) DestroyImmediate(model);
         DestroyImmediate(pivot.gameObject);
 
-        icons[data] = icon;
+        if (hasImage) icons[data] = icon;   // ภาพว่างไม่เก็บแคช ครั้งหน้าจะเรนเดอร์ใหม่
         return icon;
+    }
+
+    private void RenderIcon(RenderTexture rt)
+    {
+        var request = new RenderPipeline.StandardRequest { destination = rt };
+        if (RenderPipeline.SupportsRenderRequest(iconCamera, request)) RenderPipeline.SubmitRenderRequest(iconCamera, request);
+        else iconCamera.Render();
+    }
+
+    private static bool HasVisiblePixels(Texture2D tex)
+    {
+        Color32[] px = tex.GetPixels32();
+        for (int i = 0; i < px.Length; i += 7)
+            if (px[i].a > 20) return true;
+        return false;
     }
 
     private Camera CreateStage(string name, Vector3 stage, out Transform pivot)
@@ -143,7 +162,7 @@ public class FishPreviewRenderer : MonoBehaviour
         return cam;
     }
 
-    /// <summary>สร้างโมเดลปลา หันด้านข้างเข้ากล้อง และย่อ/ขยายให้พอดีกรอบ</summary>
+    /// สร้างโมเดลปลา หันด้านข้างเข้ากล้อง และย่อ/ขยายให้พอดีกรอบ
     private static GameObject SpawnFitted(FishData data, Transform pivot)
     {
         GameObject model = Instantiate(data.Model, pivot);
@@ -176,10 +195,9 @@ public class FishPreviewRenderer : MonoBehaviour
         return model;
     }
 
-    /// <summary>
     /// ขอบเขตจริงของเมช: SkinnedMeshRenderer มักมี bounds หลวมเกินจริง (เผื่อแอนิเมชัน)
     /// จึงคำนวณจากเมชต้นฉบับแทน
-    /// </summary>
+
     private static Bounds RendererBounds(Renderer r)
     {
         if (r is SkinnedMeshRenderer skinned && skinned.sharedMesh != null)

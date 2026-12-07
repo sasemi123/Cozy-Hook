@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>ลูกโป่งคำพูดลอยเหนือหัว NPC (world space) หันเข้ากล้องเสมอ ค่อยๆ จางหายเมื่อหมดเวลา</summary>
+/// ลูกโป่งคำพูดลอยเหนือหัว NPC (world space) หันเข้ากล้องเสมอ ค่อยๆ จางหายเมื่อหมดเวลา
 public class SpeechBubble : MonoBehaviour
 {
     private const float WorldHeight = 0.32f;   // ความสูงตัวอักษรในโลก (เมตรต่อ 100 พิกเซล)
@@ -60,6 +60,9 @@ public class SpeechBubble : MonoBehaviour
         duration = seconds;
         timer = seconds;
     }
+
+    /// ซ่อนลูกโป่งคำพูด (ค่อยๆ จางหาย)
+    public void Hide() => timer = 0f;
 
     private void LateUpdate()
     {

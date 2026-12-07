@@ -8,12 +8,11 @@ using UnityEngine.UI;
 using UnityEditor;
 #endif
 
-/// <summary>
 /// เมนูหยุดเกม (กด Esc ระหว่างเล่น): หยุดเวลาในเกม แล้วเลือก
 /// เล่นต่อ / ตั้งค่า (เสียง, เต็มจอ) / กลับหน้าแรก / ออกจากเกม
 /// สร้างตัวเองอัตโนมัติ อยู่ข้ามฉาก ไม่ต้องใส่ในฉาก
 /// ถ้ามีหน้าต่างอื่นเปิดอยู่ (กระเป๋า ตลาด ป้ายประกาศ) Esc จะปิดหน้าต่างนั้นก่อน ไม่เปิดเมนูนี้
-/// </summary>
+
 public class PauseMenu : MonoBehaviour
 {
     public static bool IsOpen { get; private set; }
@@ -219,7 +218,8 @@ public class PauseMenu : MonoBehaviour
         if (sound) Play(0.5f);
         Fade(menuGroup, next == Mode.Menu || next == Mode.ConfirmTitle || next == Mode.ConfirmQuit, next == Mode.Menu);
         Fade(settingsGroup, next == Mode.Settings, next == Mode.Settings);
-        Fade(confirmGroup, next == Mode.ConfirmTitle || next == Mode.ConfirmQuit, true);
+        bool confirming = next == Mode.ConfirmTitle || next == Mode.ConfirmQuit;
+        Fade(confirmGroup, confirming, confirming);   // ซ่อนอยู่ต้องไม่บังการคลิกเมนู
         if (next == Mode.ConfirmTitle)
         {
             confirmTitle.text = "กลับหน้าแรก?";

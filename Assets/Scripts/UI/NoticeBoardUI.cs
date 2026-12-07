@@ -2,23 +2,26 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>
 /// หน้าต่างป้ายประกาศหมู่บ้าน (สไตล์กระดาษบนบอร์ดไม้):
 /// ข่าวเด่นประจำวัน + ตารางราคาปลาทุกชนิดต่อกิโลกรัม เทียบกับเมื่อวาน (▲ ▼)
-/// </summary>
+/// เห็นทีละ 5 ชนิด เลื่อนลงดูชนิดอื่นด้วยลูกกลิ้งเมาส์หรือแถบเลื่อนด้านขวา
+
 public class NoticeBoardUI : GameWindow
 {
     public static NoticeBoardUI Instance { get; private set; }
 
     private static readonly Vector2 Size = new Vector2(1400f, 900f);
-    private const float RowPitch = 64f;
+    private const int VisibleRows = 5;
     private static readonly Color Ink = UISkin.Ink;
-    private const int MaxRows = 8;
+    private const int MaxRows = 20;
 
     private Text subtitle;
     private Text headline;
     private Text footer;
     private readonly List<Row> rows = new List<Row>();
+    private ScrollRect scroll;
+    private RectTransform content;
+    private float pitch;
 
     private class Row
     {
@@ -53,6 +56,7 @@ public class NoticeBoardUI : GameWindow
         bool rendered = false;
         foreach (FishData f in db.Fish) rendered |= FishPreviewRenderer.Instance.EnsureIcon(f);
         if (rendered) RefreshNextFrame();
+        scroll.verticalNormalizedPosition = 1f;   // เปิดใหม่ให้เริ่มที่ปลาตัวแรก
     }
 
     protected override void Refresh()
@@ -64,6 +68,7 @@ public class NoticeBoardUI : GameWindow
         subtitle.text = $"ราคารับซื้อปลาประจำวันที่ {day}";
         headline.text = FishMarket.Headline(fish, day);
 
+        content.sizeDelta = new Vector2(content.sizeDelta.x, Mathf.Min(fish.Count, rows.Count) * pitch);
         for (int i = 0; i < rows.Count; i++)
         {
             Row row = rows[i];
@@ -74,7 +79,7 @@ public class NoticeBoardUI : GameWindow
             FishData f = fish[i];
             row.icon.texture = FishPreviewRenderer.Instance.GetIcon(f);
             row.name.text = f.FishName;
-            row.rarity.text = $"<color=#{ColorUtility.ToHtmlStringRGB(Color.Lerp(FishRarityInfo.Color(f.Rarity), new Color(0.85f, 0.6f, 0.1f), f.Rarity == FishRarity.Common ? 0.8f : 0.15f))}><size=28>{FishRarityInfo.Stars(f.Rarity)}</size></color>  {FishRarityInfo.DisplayName(f.Rarity)}";
+            row.rarity.text = $"<color=#{ColorUtility.ToHtmlStringRGB(Color.Lerp(FishRarityInfo.Color(f.Rarity), new Color(0.85f, 0.6f, 0.1f), f.Rarity == FishRarity.Common ? 0.8f : 0.15f))}><size={row.rarity.fontSize + 4}>{FishRarityInfo.Stars(f.Rarity)}</size></color>  {FishRarityInfo.DisplayName(f.Rarity)}";
             row.rarity.color = UISkin.RarityInk(f.Rarity);
             row.price.text = $"{FishMarket.PricePerKg(f, day):0.#} เหรียญ/กก.";
 
@@ -126,28 +131,61 @@ public class NoticeBoardUI : GameWindow
 
         // หัวตาราง
         float headerY = top - 228f;
-        float colIcon = left + 100f, colName = left + 170f + 150f, colRarity = left + 520f + 150f, colPrice = left + 820f + 150f, colChange = left + 1100f + 100f;
+        float colIcon = left + 114f, colName = left + 170f + 150f, colRarity = left + 520f + 150f, colPrice = left + 820f + 150f, colChange = left + 1070f + 100f;
         Color headerColor = Ink;
         UIFactory.Label("H_Name", paper, "ปลา", 26, TextAnchor.MiddleLeft, new Vector2(300f, 34f), new Vector2(colName, headerY), headerColor);
         UIFactory.Label("H_Rarity", paper, "ความหายาก", 26, TextAnchor.MiddleLeft, new Vector2(300f, 34f), new Vector2(colRarity, headerY), headerColor);
         UIFactory.Label("H_Price", paper, "ราคาวันนี้", 26, TextAnchor.MiddleLeft, new Vector2(300f, 34f), new Vector2(colPrice, headerY), headerColor);
         UIFactory.Label("H_Change", paper, "เทียบเมื่อวาน", 26, TextAnchor.MiddleCenter, new Vector2(200f, 34f), new Vector2(colChange, headerY), headerColor);
 
-        float rowWidth = paper.sizeDelta.x - 100f;
+        // พื้นที่เลื่อนดูรายการปลา: เห็นทีละ 5 แถว
+        float viewTop = headerY - 22f, viewBottom = -top + 76f;
+        float viewHeight = viewTop - viewBottom;
+        float rowWidth = paper.sizeDelta.x - 140f;
+        pitch = viewHeight / VisibleRows;
+        Image viewport = UIFactory.Panel("Viewport", paper, new Vector2(rowWidth, viewHeight), new Vector2(-20f, (viewTop + viewBottom) / 2f), new Color(1f, 1f, 1f, 0.001f));
+        viewport.gameObject.AddComponent<RectMask2D>();
+        content = UIFactory.Rect("Content", viewport.transform, new Vector2(rowWidth, pitch * MaxRows), Vector2.zero);
+        content.anchorMin = content.anchorMax = content.pivot = new Vector2(0.5f, 1f);
+        content.anchoredPosition = Vector2.zero;
+
+        scroll = viewport.gameObject.AddComponent<ScrollRect>();
+        scroll.viewport = viewport.rectTransform;
+        scroll.content = content;
+        scroll.horizontal = false;
+        scroll.movementType = ScrollRect.MovementType.Clamped;
+        scroll.scrollSensitivity = pitch * 0.5f;
+
+        // แถบเลื่อนไม้ด้านขวา
+        Image track = UISkin.Sliced("Scroll Track", paper, UISkin.Rounded(8), new Vector2(26f, viewHeight), new Vector2(rowWidth / 2f + 8f, (viewTop + viewBottom) / 2f), new Color(0.55f, 0.4f, 0.25f, 0.45f));
+        RectTransform slide = UIFactory.Rect("Sliding Area", track.transform, Vector2.zero, Vector2.zero);
+        UIFactory.Stretch(slide);
+        Image handle = UISkin.Sliced("Handle", slide, UISkin.Wood(4, true), new Vector2(26f, 60f), Vector2.zero, Color.white);
+        UIFactory.Stretch(handle.rectTransform);
+        var scrollbar = track.gameObject.AddComponent<Scrollbar>();
+        scrollbar.handleRect = handle.rectTransform;
+        scrollbar.targetGraphic = handle;
+        scrollbar.direction = Scrollbar.Direction.BottomToTop;
+        scroll.verticalScrollbar = scrollbar;
+        scroll.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.AutoHide;
+
         for (int i = 0; i < MaxRows; i++)
         {
-            float y = headerY - 46f - i * RowPitch;
             var row = new Row();
-            Image bg = UISkin.Sliced("Row " + i, paper, UISkin.Rounded(10), new Vector2(rowWidth, RowPitch - 6f), new Vector2(0f, y),
+            Image bg = UISkin.Sliced("Row " + i, content, UISkin.Rounded(10), new Vector2(rowWidth, pitch - 6f), Vector2.zero,
                 i % 2 == 0 ? new Color(0.78f, 0.63f, 0.42f, 0.4f) : new Color(0.78f, 0.63f, 0.42f, 0.0f));
+            RectTransform rt = bg.rectTransform;
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 1f);
+            rt.anchoredPosition = new Vector2(0f, -pitch * 0.5f - i * pitch);
             row.root = bg.gameObject;
-            // ตำแหน่งคอลัมน์อ้างอิงกระดาษ แต่ลูกอยู่ใต้แถว (แถวอยู่กลางแนวนอน)
+            // ตำแหน่งคอลัมน์อ้างอิงกึ่งกลางกระดาษ (แถวกว้างเกือบเต็มกระดาษ เลื่อนซ้าย 20 ให้ตรงกับหัวตาราง)
             Transform t = bg.transform;
-            row.icon = UIFactory.RawImage("Icon", t, new Vector2(110f, 62f), new Vector2(colIcon, 0f));
-            row.name = UIFactory.Label("Name", t, "", 30, TextAnchor.MiddleLeft, new Vector2(300f, 48f), new Vector2(colName, 0f), Ink);
-            row.rarity = UIFactory.Label("Rarity", t, "", 24, TextAnchor.MiddleLeft, new Vector2(300f, 48f), new Vector2(colRarity, 0f), Ink);
-            row.price = UIFactory.Label("Price", t, "", 28, TextAnchor.MiddleLeft, new Vector2(300f, 48f), new Vector2(colPrice, 0f), Ink);
-            row.change = UIFactory.Label("Change", t, "", 28, TextAnchor.MiddleCenter, new Vector2(220f, 48f), new Vector2(colChange, 0f), Ink);
+            Vector2 o = new Vector2(20f, 0f);
+            row.icon = UIFactory.RawImage("Icon", t, new Vector2(150f, 84f), new Vector2(colIcon, 0f) + o);
+            row.name = UIFactory.Label("Name", t, "", 34, TextAnchor.MiddleLeft, new Vector2(300f, 56f), new Vector2(colName, 0f) + o, Ink, FontStyle.Bold);
+            row.rarity = UIFactory.Label("Rarity", t, "", 28, TextAnchor.MiddleLeft, new Vector2(300f, 56f), new Vector2(colRarity, 0f) + o, Ink);
+            row.price = UIFactory.Label("Price", t, "", 32, TextAnchor.MiddleLeft, new Vector2(300f, 56f), new Vector2(colPrice, 0f) + o, Ink);
+            row.change = UIFactory.Label("Change", t, "", 30, TextAnchor.MiddleCenter, new Vector2(220f, 56f), new Vector2(colChange, 0f) + o, Ink);
             rows.Add(row);
         }
 

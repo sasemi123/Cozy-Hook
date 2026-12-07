@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>ป้ายข้อความลอยในโลก 3D (เช่น "ตลาดปลา") หันเข้าหากล้องเสมอ รองรับภาษาไทย</summary>
+/// ป้ายข้อความลอยในโลก 3D (เช่น "ตลาดปลา") หันเข้าหากล้องเสมอ รองรับภาษาไทย
 public class WorldLabel : MonoBehaviour
 {
     [SerializeField] private string text = "ป้าย";

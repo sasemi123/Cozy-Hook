@@ -1,9 +1,8 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>
 /// วัตถุที่ผู้เล่นเดินเข้าใกล้แล้วกด E เพื่อโต้ตอบได้ (ป้ายประกาศ, ร้านค้า, ทางไปฉากอื่น)
-/// </summary>
+
 public abstract class Interactable : MonoBehaviour
 {
     private static readonly List<Interactable> all = new List<Interactable>();

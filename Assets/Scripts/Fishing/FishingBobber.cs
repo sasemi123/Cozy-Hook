@@ -8,10 +8,9 @@ public enum BobberState
     FishBite  // ปลากินเบ็ด
 }
 
-/// <summary>
 /// ทุ่นตกปลา: เมื่อชนกับวัตถุที่มี Tag "Water" จะหยุดแรงตกแล้วลอยน้ำพร้อมกระเพื่อมเบาๆ
 /// จากนั้นสุ่มรอ 3-8 วินาที แล้วเข้าสู่สถานะ FishBite: ทุ่นถูกดึงจมลงและกระตุก พร้อมน้ำกระจายและเสียง
-/// </summary>
+
 [RequireComponent(typeof(Rigidbody))]
 [RequireComponent(typeof(AudioSource))]
 public class FishingBobber : MonoBehaviour
@@ -58,16 +57,16 @@ public class FishingBobber : MonoBehaviour
     private static AudioClip proceduralSplash;
 
     public BobberState State { get; private set; } = BobberState.Flying;
-    /// <summary>ตำแหน่งที่ทุ่นลอยอยู่บนผิวน้ำ (ก่อนบวกการกระเพื่อม)</summary>
+    /// ตำแหน่งที่ทุ่นลอยอยู่บนผิวน้ำ (ก่อนบวกการกระเพื่อม)
     public Vector3 RestPosition => restPosition;
 
-    /// <summary>ย้ายจุดลอยของทุ่นในแนวราบ (ใช้ตอนดึงสู้กับปลา) ระดับน้ำไม่เปลี่ยน</summary>
+    /// ย้ายจุดลอยของทุ่นในแนวราบ (ใช้ตอนดึงสู้กับปลา) ระดับน้ำไม่เปลี่ยน
     public void SetRestPositionXZ(Vector3 position)
     {
         restPosition = new Vector3(position.x, restPosition.y, position.z);
     }
 
-    /// <summary>เวลาที่เหลือก่อนปลากิน (วินาที) ใช้แสดงผล/ดีบัก</summary>
+    /// เวลาที่เหลือก่อนปลากิน (วินาที) ใช้แสดงผล/ดีบัก
     public float TimeUntilBite => State == BobberState.Floating ? Mathf.Max(0f, biteDelay - stateTime) : 0f;
 
     private void Awake()
@@ -106,6 +105,13 @@ public class FishingBobber : MonoBehaviour
         Bait bait = GameState.Instance.ConsumeEquippedBait();
         Bait.OnHook = bait;
         if (bait != null) biteDelay *= bait.BiteDelayMultiplier;
+        Rod rod = Rod.Current;
+        if (rod != null) biteDelay /= rod.Lure;   // คันเบ็ดล่อปลาเก่ง ปลากินเร็วขึ้น
+
+        // ความลึกน้ำตรงที่ทุ่นตก: ยิ่งลึกยิ่งมีโอกาสได้ปลาหายาก
+        float depth = FishingSpot.Measure(new Vector3(p.x, surfaceY, p.z));
+        FishingSpot.SetDepth(depth);
+        if (GameHUD.Instance != null) GameHUD.Instance.ShowToast(FishingSpot.Describe(depth), depth >= 4f ? new Color(0.6f, 0.85f, 1f) : new Color(0.95f, 0.92f, 0.8f), 2.5f);
 
         SpawnSplash(new Vector3(p.x, surfaceY, p.z), 0.7f);
         PlaySound(landClip, 1.15f, 0.6f);
@@ -175,7 +181,7 @@ public class FishingBobber : MonoBehaviour
         audioSource.PlayOneShot(clip, volume * volumeScale);
     }
 
-    /// <summary>สร้างเสียงน้ำกระจายแบบ procedural (noise + ฟองอากาศ) ใช้เมื่อยังไม่มีไฟล์เสียง</summary>
+    /// สร้างเสียงน้ำกระจายแบบ procedural (noise + ฟองอากาศ) ใช้เมื่อยังไม่มีไฟล์เสียง
     private static AudioClip GetProceduralSplash()
     {
         if (proceduralSplash != null) return proceduralSplash;

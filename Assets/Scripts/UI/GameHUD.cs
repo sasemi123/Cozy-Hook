@@ -2,10 +2,9 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-/// <summary>
 /// HUD หลัก: วันที่และเวลาในเกม, จำนวนเหรียญ, ข้อความ [E] เมื่ออยู่ใกล้สิ่งที่โต้ตอบได้,
 /// ข้อความแจ้งเตือน (วันใหม่ / ขายปลาได้เงิน) และปุ่มลัดด้านล่าง
-/// </summary>
+
 public class GameHUD : MonoBehaviour
 {
     public static GameHUD Instance { get; private set; }
@@ -181,7 +180,7 @@ public class GameHUD : MonoBehaviour
 
         // ปุ่มลัด
         Text hint = UIFactory.Label("Hint", canvas.transform,
-            "WASD เดิน · Shift วิ่ง · คลิกซ้าย เหวี่ยง/ดึงเบ็ด · คลิกขวา หมุนกล้อง · Tab กระเป๋า · 1 เก็บคันเบ็ด · B สลับเหยื่อ · E โต้ตอบ/คุย",
+            "WASD เดิน · Shift วิ่ง · คลิกซ้าย เหวี่ยง/ดึงเบ็ด · เลื่อนเมาส์ หมุนกล้อง · Esc พักเกม · Tab กระเป๋า · 1 เก็บคันเบ็ด · B สลับเหยื่อ · E โต้ตอบ/คุย",
             18, TextAnchor.MiddleLeft, new Vector2(1200f, 30f), Vector2.zero, new Color(1f, 1f, 1f, 0.55f));
         hint.rectTransform.anchorMin = hint.rectTransform.anchorMax = hint.rectTransform.pivot = new Vector2(0f, 0f);
         hint.rectTransform.anchoredPosition = new Vector2(24f, 16f);

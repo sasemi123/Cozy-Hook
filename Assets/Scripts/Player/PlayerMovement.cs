@@ -1,10 +1,9 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-/// <summary>
 /// เดินด้วย WASD / ลูกศร, กด Shift ค้างเพื่อวิ่ง ทิศทางอิงตามกล้อง
-/// กันไม่ให้เดินลงไปในทะเลสาบ (พื้นที่ต่ำกว่าระดับน้ำ)
-/// </summary>
+/// กันไม่ให้เดินลงไปในน้ำ
+
 [RequireComponent(typeof(CharacterController))]
 public class PlayerMovement : MonoBehaviour
 {
@@ -22,7 +21,7 @@ public class PlayerMovement : MonoBehaviour
     private CharacterController controller;
     private float verticalVelocity;
 
-    /// <summary>ความเร็วแนวราบปัจจุบัน (เมตร/วินาที)</summary>
+    /// ความเร็ว
     public float HorizontalSpeed { get; private set; }
     public float RunSpeed => runSpeed;
 
@@ -61,7 +60,7 @@ public class PlayerMovement : MonoBehaviour
     private static Vector2 ReadMoveInput()
     {
         Keyboard kb = Keyboard.current;
-        if (kb == null) return Vector2.zero;
+        if (kb == null || PlayerInputGate.MovementLocked) return Vector2.zero;
         float x = (kb.dKey.isPressed || kb.rightArrowKey.isPressed ? 1f : 0f) - (kb.aKey.isPressed || kb.leftArrowKey.isPressed ? 1f : 0f);
         float y = (kb.wKey.isPressed || kb.upArrowKey.isPressed ? 1f : 0f) - (kb.sKey.isPressed || kb.downArrowKey.isPressed ? 1f : 0f);
         return new Vector2(x, y);
@@ -69,7 +68,6 @@ public class PlayerMovement : MonoBehaviour
 
     private bool IsWalkable(Vector3 position)
     {
-        // หาพื้นที่สูงที่สุด และผิวน้ำ (trigger ที่มี Tag Water) ณ จุดนั้น
         Vector3 origin = position + Vector3.up * 2f;
         RaycastHit[] hits = Physics.RaycastAll(origin, Vector3.down, 10f, ~0, QueryTriggerInteraction.Collide);
         float ground = float.NegativeInfinity;
@@ -81,7 +79,7 @@ public class PlayerMovement : MonoBehaviour
             else if (!hit.collider.isTrigger) ground = Mathf.Max(ground, hit.point.y);
         }
 
-        if (float.IsNegativeInfinity(water)) return true;   // ไม่มีน้ำตรงนี้ (เช่นในหมู่บ้าน)
-        return ground >= water - maxWadeDepth;             // พื้นต้องไม่จมใต้น้ำลึกเกินไป
+        if (float.IsNegativeInfinity(water)) return true;
+        return ground >= water - maxWadeDepth;
     }
 }

@@ -3,11 +3,10 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-/// <summary>
 /// หน้าต่างกระเป๋าปลา: กด Tab หรือ I เพื่อเปิด/ปิด (Esc ปิด)
 /// ซ้ายเป็นช่องเก็บปลา (กรอบสีตามความหายาก) ขวาเป็นรายละเอียดปลาที่เลือก พร้อมปุ่มปล่อยปลา
 /// ระหว่างเปิดหน้าต่าง จะเหวี่ยงเบ็ดและหมุนกล้องไม่ได้
-/// </summary>
+
 public class FishInventoryUI : MonoBehaviour
 {
     private const int Columns = 6;

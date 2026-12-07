@@ -2,10 +2,9 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>
 /// เมื่อจับปลาได้ จะสุ่มระดับความหายากตามน้ำหนักโอกาส
 /// แล้วสุ่มชนิดปลาในระดับนั้น สุ่มน้ำหนัก และเก็บเข้ากระเป๋า
-/// </summary>
+
 public class FishCatchManager : MonoBehaviour
 {
     [Serializable]
@@ -37,10 +36,13 @@ public class FishCatchManager : MonoBehaviour
     [SerializeField] private FishingLineTension lineTension;
     [SerializeField] private FishInventory inventory;
 
-    /// <summary> จับปลาได้ : (ปลา, เก็บเข้ากระเป๋าได้หรือไม่) </summary>
+    /// จับปลาได้ : (ปลา, เก็บเข้ากระเป๋าได้หรือไม่)
     public event Action<CaughtFish, bool> FishCaught;
 
     public FishInventory Inventory => inventory;
+
+    /// ปลาที่ติดเบ็ดอยู่ตอนนี้ (สุ่มตอนปลากินเบ็ด เพื่อให้ความยากของการเย่อตรงกับระดับปลา)
+    public FishData Hooked { get; private set; }
 
     private void Awake()
     {
@@ -50,18 +52,37 @@ public class FishCatchManager : MonoBehaviour
 
     private void OnEnable()
     {
-        if (lineTension != null) lineTension.onFishCaught.AddListener(CatchRandomFish);
+        if (lineTension == null) return;
+        lineTension.onFightStarted.AddListener(OnFightStarted);
+        lineTension.onFishCaught.AddListener(CatchRandomFish);
+        lineTension.FightEnded += OnFightEnded;
     }
 
     private void OnDisable()
     {
-        if (lineTension != null) lineTension.onFishCaught.RemoveListener(CatchRandomFish);
+        if (lineTension == null) return;
+        lineTension.onFightStarted.RemoveListener(OnFightStarted);
+        lineTension.onFishCaught.RemoveListener(CatchRandomFish);
+        lineTension.FightEnded -= OnFightEnded;
     }
 
-    /// <summary> สุ่มปลาหนึ่งตัวแล้วเก็บเข้ากระเป๋า </summary>
+    /// ปลากินเบ็ด: สุ่มปลาตอนนี้เลย แล้วบอกระบบเย่อปลาว่าปลาตัวนี้ระดับไหน
+    private void OnFightStarted()
+    {
+        Hooked = RollFish();
+        if (Hooked != null) lineTension.SetFishDifficulty((int)Hooked.Rarity);
+    }
+
+    private void OnFightEnded(FishingResult result)
+    {
+        if (result != FishingResult.Caught) Hooked = null;   // ปลาหลุดไปแล้ว
+    }
+
+    /// เก็บปลาที่ติดเบ็ดเข้ากระเป๋า (ถ้าไม่มี เช่นเรียกจากเมนูทดสอบ จะสุ่มใหม่)
     public void CatchRandomFish()
     {
-        FishData data = RollFish();
+        FishData data = Hooked != null ? Hooked : RollFish();
+        Hooked = null;
         if (data == null)
         {
             Debug.LogWarning("[FishCatchManager] ยังไม่มี FishData ใน fishPool");
@@ -75,7 +96,7 @@ public class FishCatchManager : MonoBehaviour
         FishCaught?.Invoke(caught, added);
     }
 
-    /// <summary> สุ่มระดับความหายาก (เฉพาะระดับที่มีปลาอยู่จริง) แล้วสุ่มชนิดในระดับนั้น </summary>
+    /// สุ่มระดับความหายาก (เฉพาะระดับที่มีปลาอยู่จริง) แล้วสุ่มชนิดในระดับนั้น
     public FishData RollFish()
     {
         float total = 0f;
@@ -94,7 +115,7 @@ public class FishCatchManager : MonoBehaviour
         return RandomFrom(fishPool);
     }
 
-    /// <summary> โอกาสจริงของแต่ละระดับ (%) หลังตัดระดับที่ไม่มีปลาออก </summary>
+    /// โอกาสจริงของแต่ละระดับ (%) หลังตัดระดับที่ไม่มีปลาออก
     public float ChancePercent(FishRarity rarity)
     {
         float total = 0f, mine = 0f;
@@ -107,11 +128,13 @@ public class FishCatchManager : MonoBehaviour
         return total > 0f ? mine / total * 100f : 0f;
     }
 
-    /// <summary>น้ำหนักโอกาสหลังคิดผลของเหยื่อบนเบ็ด (เหยื่อดีเพิ่มโอกาสระดับ Rare ขึ้นไป)</summary>
+    /// น้ำหนักโอกาสหลังคิดผลของเหยื่อบนเบ็ด (เหยื่อดีเพิ่มโอกาสระดับ Rare ขึ้นไป)
     private static float WeightOf(RarityChance chance)
     {
         Bait bait = Bait.OnHook;
-        return bait != null && chance.rarity >= FishRarity.Rare ? chance.weight * bait.RareLuck : chance.weight;
+        if (chance.rarity < FishRarity.Rare) return chance.weight;
+        Rod rod = Rod.Current;
+        return chance.weight * (bait != null ? bait.RareLuck : 1f) * (rod != null ? rod.Luck : 1f) * FishingSpot.CurrentRareMultiplier;
     }
 
     private bool HasFishOf(FishRarity rarity) => fishPool.Exists(f => f != null && f.Rarity == rarity);

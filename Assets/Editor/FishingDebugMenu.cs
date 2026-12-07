@@ -2,7 +2,7 @@
 using UnityEditor;
 using UnityEngine;
 
-/// <summary>เมนูทดสอบระหว่าง Play mode: สั่งเหวี่ยงเบ็ดโดยไม่ต้องใช้เมาส์ และดูสถานะทุ่น</summary>
+/// มนูทดสอบระหว่าง Play mode: สั่งเหวี่ยงเบ็ดโดยไม่ต้องใช้เมาส์ และดูสถานะทุ่น
 public static class FishingDebugMenu
 {
     [MenuItem("Tools/Cozy Hook/Debug/Test Cast (Play Mode)")]

@@ -1,6 +1,6 @@
 using UnityEditor;
 
-/// <summary>เปิด/ปิดหน้า Title ตอนกด Play ใน Editor (ช่วยให้ทดสอบเกมเร็วขึ้น) ไม่มีผลกับเกมที่ build</summary>
+/// เปิด/ปิดหน้า Title ตอนกด Play ใน Editor (ช่วยให้ทดสอบเกมเร็วขึ้น) ไม่มีผลกับเกมที่ build
 public static class TitleScreenMenu
 {
     private const string MenuPath = "Tools/Cozy Hook/Show Title Screen In Editor";
